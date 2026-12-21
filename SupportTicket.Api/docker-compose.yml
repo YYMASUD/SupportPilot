@@ -1,0 +1,24 @@
+services:
+  supportpilot:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Data Source=/data/supportpilot.db
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY to a long random secret}
+      Jwt__Issuer: SupportPilot
+      Jwt__Audience: SupportPilot.Client
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:-}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:-}
+      App__PublicUrl: ${APP_PUBLIC_URL:-http://localhost:8080}
+      Email__SmtpHost: ${SMTP_HOST:-}
+      Email__SmtpPort: ${SMTP_PORT:-587}
+      Email__UseSsl: ${SMTP_USE_SSL:-true}
+      Email__Username: ${SMTP_USERNAME:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      Email__From: ${SMTP_FROM:-no-reply@supportpilot.local}
+    volumes:
+      - supportpilot-data:/data
+volumes:
+  supportpilot-data:

@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SupportTicket.Api", "SupportTicket.Api\SupportTicket.Api.csproj", "{6BF8D0E5-1584-4230-B95A-66A887971674}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SupportTicket.Tests", "SupportTicket.Tests\SupportTicket.Tests.csproj", "{11343215-0B20-4A05-9AF1-1EC4068A54A9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6BF8D0E5-1584-4230-B95A-66A887971674}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6BF8D0E5-1584-4230-B95A-66A887971674}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6BF8D0E5-1584-4230-B95A-66A887971674}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6BF8D0E5-1584-4230-B95A-66A887971674}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11343215-0B20-4A05-9AF1-1EC4068A54A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11343215-0B20-4A05-9AF1-1EC4068A54A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11343215-0B20-4A05-9AF1-1EC4068A54A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11343215-0B20-4A05-9AF1-1EC4068A54A9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

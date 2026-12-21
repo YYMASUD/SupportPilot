@@ -1,0 +1,5 @@
+bin/
+obj/
+supportpilot.db
+*.user
+*.suo

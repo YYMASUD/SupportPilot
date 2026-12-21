@@ -1,0 +1,19 @@
+Text,Category
+cannot login password reset account locked,Account Access
+sign in does not work,Account Access
+forgot password and need access,Account Access
+charged twice for my order,Billing
+invoice payment billing question,Billing
+subscription payment failed,Billing
+please refund my purchase,Refund
+I want my money back,Refund
+return and reimburse my order,Refund
+application crashes with an error,Technical Problem
+website is broken and not working,Technical Problem
+I found a bug in the app,Technical Problem
+someone hacked my account,Security
+unauthorized payment and fraud,Security
+security breach suspicious activity,Security
+please add dark mode feature,Feature Request
+I would like a new report feature,Feature Request
+request support for mobile devices,Feature Request
