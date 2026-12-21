@@ -9,6 +9,13 @@ public sealed class RefreshToken
     public DateTime? RevokedAt { get; set; }
 }
 
+public sealed class RevokedAccessToken
+{
+    public int Id { get; set; }
+    public string Jti { get; set; } = "";
+    public DateTime ExpiresAt { get; set; }
+}
+
 public sealed class AuditLog
 {
     public long Id { get; set; }

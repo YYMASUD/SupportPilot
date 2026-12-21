@@ -29,3 +29,14 @@ Run database migrations automatically at startup. Back up SQLite with `scripts/b
 ```bash
 dotnet test SupportTicket.Tests/SupportTicket.Tests.csproj
 ```
+# Additional operational endpoints
+
+`POST /api/ml/train` queues model training and returns `202 Accepted`; administrators
+can poll `GET /api/ml/training` for queued/running/completed/failed status. Ticket
+listing returns a bounded page envelope (`items`, `page`, `pageSize`, `total`) and
+supports `page`, `pageSize`, `q`, `status`, and `priority`. The admin audit endpoint
+supports pagination plus `action`, `userId`, `from`, and `to` filters. Authenticated
+logout revokes its access token immediately and revokes the supplied refresh token.
+
+HTTPS redirection is enabled outside Development. Enable it for local Development
+with `Https:RedirectInDevelopment=true` when a local HTTPS endpoint is configured.

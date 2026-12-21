@@ -26,7 +26,7 @@ public sealed class MlTicketClassifier(IWebHostEnvironment environment, ILogger<
         var metrics = mlContext.MulticlassClassification.Evaluate(model.Transform(split.TestSet));
         Directory.CreateDirectory(Path.GetDirectoryName(modelPath)!);
         mlContext.Model.Save(model, data.Schema, modelPath);
-        var examples = 19;
+        var examples = (int)mlContext.Data.CreateEnumerable<TicketTrainingData>(data, reuseRowObject: false).Count();
         LastAccuracy = metrics.MicroAccuracy; LastExampleCount = examples;
         logger.LogInformation("Ticket model trained with {Examples} examples and accuracy {Accuracy}", examples, metrics.MicroAccuracy);
         return new(true, examples, metrics.MicroAccuracy, "Model trained successfully.", modelPath);

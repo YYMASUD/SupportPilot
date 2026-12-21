@@ -85,12 +85,57 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFactory>
     {
         var login = await PostAsync("/api/auth/login", new { email = "admin@test.local", password = "AdminPassword123!" });
         var refresh = login.GetProperty("refreshToken").GetString()!;
+        var access = login.GetProperty("token").GetString()!;
         using (var logoutRequest = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout") { Content = JsonContent.Create(new { refreshToken = refresh }) })
-        using (var logoutResponse = await _client.SendAsync(logoutRequest))
+        {
+            logoutRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
+            using var logoutResponse = await _client.SendAsync(logoutRequest);
             Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+        }
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/refresh") { Content = JsonContent.Create(new { refreshToken = refresh }) };
         using var response = await _client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        using var revokedRequest = new HttpRequestMessage(HttpMethod.Get, "/api/tickets");
+        revokedRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
+        using var revokedResponse = await _client.SendAsync(revokedRequest);
+        Assert.Equal(HttpStatusCode.Unauthorized, revokedResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task PasswordReset_UsesSingleUseTokenAndChangesPassword()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var email = $"reset-{suffix}@test.local";
+        await RegisterAndVerifyAsync("Reset User", email, "CustomerPassword123!");
+        using (var resetRequest = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password-reset") { Content = JsonContent.Create(new { email }) })
+        using (var resetResponse = await _client.SendAsync(resetRequest))
+            Assert.Equal(HttpStatusCode.Accepted, resetResponse.StatusCode);
+        var body = _factory.Emails.Emails.Last(e => e.Recipient == email).Body;
+        var token = body.Split("Reset token: ")[1].Trim();
+        using (var confirmRequest = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password-reset/confirm") { Content = JsonContent.Create(new { token, newPassword = "ChangedPassword123!" }) })
+        using (var confirmResponse = await _client.SendAsync(confirmRequest))
+            Assert.Equal(HttpStatusCode.OK, confirmResponse.StatusCode);
+        await LoginAsync(email, "ChangedPassword123!");
+        using var reuse = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password-reset/confirm") { Content = JsonContent.Create(new { token, newPassword = "AnotherPassword123!" }) };
+        using var reuseResponse = await _client.SendAsync(reuse);
+        Assert.Equal(HttpStatusCode.BadRequest, reuseResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task TicketList_ReturnsPaginatedEnvelope()
+    {
+        var token = await LoginAsync("admin@test.local", "AdminPassword123!");
+        await PostAsync("/api/tickets", new { title = "Page one", description = "Ticket one" }, token);
+        await PostAsync("/api/tickets", new { title = "Page two", description = "Ticket two" }, token);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/tickets?page=1&pageSize=1");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var data = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal(1, data.GetProperty("pageSize").GetInt32());
+        Assert.True(data.GetProperty("total").GetInt32() >= 2);
+        Assert.Single(data.GetProperty("items").EnumerateArray());
     }
 
     [Fact]
